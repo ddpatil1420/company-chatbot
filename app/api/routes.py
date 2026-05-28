@@ -34,10 +34,12 @@ async def init_chat(jd_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="LLM failed to generate valid structured questions.")
 
     crud.save_questions(db, session.id, questions)
+    print(f"🔄 Questions generated: {questions}")
 
     return {
         "session_id": session.id,
-        "question": questions[0]
+        "question": questions[0],
+        "all_questions": questions
     }
 
 
@@ -60,14 +62,21 @@ async def chat(session_id: int = Form(...), message: str = Form(...), db: Sessio
             current_q = questions[session.current_index].question_text
 
         return {
-            "response": f"{policy_answer}\n\nMoving back to the interview: {current_q}"
+            "response": [
+                policy_answer,
+                current_q
+            ],
+            "is_policy": True
         }
 
     session = crud.get_session(db, session_id)
     questions = crud.get_questions(db, session_id)
 
     if session.current_index >= len(questions):
-        return {"response": "Interview completed. Thank you!"}
+        return {
+            "response": "Interview completed. Thank you!",
+            "is_policy": False
+        }
 
     current_q_obj = questions[session.current_index]
     current_q = current_q_obj.question_text
@@ -85,7 +94,8 @@ async def chat(session_id: int = Form(...), message: str = Form(...), db: Sessio
             crud.save_chat(db, session_id, "bot", new_q)
 
             return {
-                "response": new_q
+                "response": new_q,
+                "is_policy": False
             }
 
     session = crud.get_session(db, session_id)
@@ -96,9 +106,11 @@ async def chat(session_id: int = Form(...), message: str = Form(...), db: Sessio
         crud.save_chat(db, session_id, "bot", next_q)
 
         return {
-            "response": next_q
+            "response": next_q,
+            "is_policy": False
         }
 
     return {
-        "response": "Interview completed. Thank you!"
+        "response": "Thank you for your response! Bye!!!",
+        "is_policy": False
     }
