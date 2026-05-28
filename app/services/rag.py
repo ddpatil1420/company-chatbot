@@ -1,10 +1,9 @@
-from dotenv import load_dotenv
 from groq import Groq
-import os
+
+from app.core.config import GROQ_API_KEY
 from app.services.retriever import retrieve_docs
 
-load_dotenv()
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+client = Groq(api_key=GROQ_API_KEY)
 
 
 def policy_qa(query: str):

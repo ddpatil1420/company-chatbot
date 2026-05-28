@@ -1,13 +1,12 @@
 import sys
-import os
 import json
 import re
-from dotenv import load_dotenv
 from groq import Groq
 
-load_dotenv()
+from app.core.config import GROQ_API_KEY
+from app.core.prompts import SYSTEM_PROMPT_FOR_GENERATE, SYSTEM_PROMPT_FOR_EXTRACT
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+client = Groq(api_key=GROQ_API_KEY)
 
 
 def clean(text):
@@ -25,14 +24,12 @@ def clean(text):
 
 
 def extract(jd):
-    system_prompt = ("You are a data extraction assistant. "
-                     "You must analyze the provided Job Description and output ONLY a valid JSON object with keys 'skills' (array of strings) and 'location' (string or null). Do not include any other text.")
     user_prompt = f"Job Description:\n{jd}"
 
     res = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": SYSTEM_PROMPT_FOR_EXTRACT},
             {"role": "user", "content": user_prompt}
         ],
         temperature=0.1,
@@ -48,28 +45,12 @@ def gen(info):
     skills = info.get('skills', [])
     location = info.get('location', 'Not specified')
 
-    system_prompt = (
-        "You are an HR screening assistant. Your task is to generate a list of 4-6 quick qualification questions "
-        "based on the provided skills and location.\n\n"
-
-        "STRICT QUESTION CRITERIA:\n"
-        "1. Every question MUST be answerable ONLY by a number or a simple 'Yes'/'No'.\n"
-        "2. Do NOT ask open-ended questions.\n\n"
-
-        "STRICT PRIORITY ORDERING:\n"
-        "You must order the questions exactly by these priorities:\n"
-        "- Priority 1 (First): Technical skills. Ask 'How many years of experience...' or 'Do you have experience with...' for the main skills listed.\n"
-        "- Priority 2 (Last): Logistics and Location. Ask about relocation or availability at the very end of the list.\n\n"
-
-        "Output ONLY a valid JSON object with a single key 'questions' containing a prioritized array of strings."
-    )
-
     user_prompt = f"Primary Technical Skills: {skills}\nSecondary Location Constraint: {location}"
 
     res = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": SYSTEM_PROMPT_FOR_GENERATE},
             {"role": "user", "content": user_prompt}
         ],
         temperature=0.1,  # Kept very low to force strict compliance with the priority order
@@ -97,7 +78,7 @@ def generate_questions(jd: str):
         print("🔄 Step 2: Generating questions...")
         questions = gen(extracted_info)
         questions.append("Are you an immediate joiner?")
-
+        print(f"🔄 Questions are generated as below:\n{questions}")
         return questions
 
     except ValueError as ve:

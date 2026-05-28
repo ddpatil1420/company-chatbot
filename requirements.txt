@@ -8,3 +8,5 @@ sentence-transformers
 python-multipart
 pinecone
 unstructured[all-docs]
+sqlalchemy
+psycopg2

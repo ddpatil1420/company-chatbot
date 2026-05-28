@@ -1,3 +1,4 @@
 def load_policy(path="../data/policy.txt"):
-    with open(path, "r") as f:
-        return [c.strip() for c in f.read().split("\n\n") if c.strip()]
+    with open(path, "r", encoding="utf-8") as f:
+        full_text = f.read()
+    return [full_text]

@@ -1,11 +1,9 @@
-from dotenv import load_dotenv
 from pinecone import Pinecone, ServerlessSpec
-import os
 
-load_dotenv()
-pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
+from app.core.config import INDEX_NAME, PINECONE_API_KEY, PINECONE_CLOUD, PINECONE_REGION
 
-INDEX_NAME = os.getenv("PINECONE_INDEX")
+pc = Pinecone(api_key=PINECONE_API_KEY)
+
 
 if INDEX_NAME not in [i.name for i in pc.list_indexes()]:
     pc.create_index(
@@ -13,8 +11,8 @@ if INDEX_NAME not in [i.name for i in pc.list_indexes()]:
         dimension=384,
         metric="cosine",
         spec=ServerlessSpec(
-            cloud=os.getenv("PINECONE_CLOUD"),
-            region=os.getenv("PINECONE_REGION")
+            cloud=PINECONE_CLOUD,
+            region=PINECONE_REGION
         )
     )
 

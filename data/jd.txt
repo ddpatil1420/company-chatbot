@@ -1,0 +1,46 @@
+Full Stack Developer (Python + React)
+
+Location: Bengaluru, India (Hybrid / Remote)
+
+Role Overview:
+We are looking for a skilled Full Stack Developer with strong experience in Python (backend) and React (frontend) to build scalable web applications. The candidate will be responsible for developing APIs, designing user interfaces, and working with cross-functional teams.
+
+Key Responsibilities:
+Develop and maintain web applications using Python and React
+Build REST APIs using FastAPI, Django, or Flask
+Create responsive UI components using React.js
+Integrate frontend with backend services
+Optimize performance and scalability of applications
+Work with relational databases such as PostgreSQL or MySQL
+Implement authentication and authorization systems
+Write clean, maintainable, and efficient code
+Collaborate with product, design, and QA teams
+Participate in code reviews and follow best practices
+
+Required Skills:
+Minimum 3 years of experience in Python development
+Strong experience with React.js
+Experience with FastAPI, Django, or Flask
+Good understanding of REST APIs
+Experience with PostgreSQL or MySQL
+Strong knowledge of HTML, CSS, and JavaScript
+Familiarity with Git
+Experience in API integration and debugging
+
+Preferred Skills:
+Experience with TypeScript
+Knowledge of Docker or Kubernetes
+Familiarity with cloud platforms such as AWS, Azure, or GCP
+Experience with CI/CD pipelines
+Understanding of microservices architecture
+Knowledge of Redis or caching mechanisms
+
+Qualifications: Bachelor’s degree in Computer Science or a related field (or equivalent experience)
+
+Experience: 3 to 6 years of relevant experience
+
+Additional Requirements:
+Strong problem-solving skills
+Good communication skills
+Ability to work in a fast-paced environment
+Team collaboration mindset
