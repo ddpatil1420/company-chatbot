@@ -1,12 +1,7 @@
-from groq import Groq
-
-from app.core.config import GROQ_API_KEY
 from app.services.retriever import retrieve_docs
 
-client = Groq(api_key=GROQ_API_KEY)
 
-
-def policy_qa(query: str):
+def policy_qa(query: str, client):
     docs = retrieve_docs(query)
     context = "\n".join(docs)
 

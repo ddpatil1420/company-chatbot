@@ -25,6 +25,7 @@ class Question(Base):
     id = Column(Integer, primary_key=True)
     session_id = Column(Integer, ForeignKey("sessions.id"))
     question_text = Column(Text)
+    expected_answer = Column(Text, nullable=True)
 
 
 class Answer(Base):

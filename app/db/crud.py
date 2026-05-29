@@ -16,9 +16,27 @@ def save_jd(db: Session, session_id: int, content: str):
     db.commit()
 
 
-def save_questions(db: Session, session_id: int, questions: list):
-    for q in questions:
-        db.add(models.Question(session_id=session_id, question_text=q))
+def save_questions(db: Session, session_id: int, generated_json_list: list):
+    for item in generated_json_list:
+        if isinstance(item, dict):
+            question_text = item.get("question", "")
+            expected_answer = item.get("expected", None)
+        elif isinstance(item, str):
+            question_text = item
+            expected_answer = None
+        else:
+            continue
+
+        if not question_text:
+            continue
+
+        db_q = models.Question(
+            session_id=session_id,
+            question_text=question_text,
+            expected_answer=expected_answer
+        )
+        db.add(db_q)
+
     db.commit()
 
 

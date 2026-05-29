@@ -1,12 +1,8 @@
 import sys
 import json
 import re
-from groq import Groq
 
-from app.core.config import GROQ_API_KEY
 from app.core.prompts import SYSTEM_PROMPT_FOR_GENERATE, SYSTEM_PROMPT_FOR_EXTRACT
-
-client = Groq(api_key=GROQ_API_KEY)
 
 
 def clean(text):
@@ -23,7 +19,7 @@ def clean(text):
         raise ValueError(f"Failed to parse LLM response as JSON. Raw text was: {text}")
 
 
-def extract(jd):
+def extract(jd, client):
     user_prompt = f"Job Description:\n{jd}"
 
     res = client.chat.completions.create(
@@ -41,7 +37,7 @@ def extract(jd):
     return clean(raw_content)
 
 
-def gen(info):
+def gen(info, client):
     skills = info.get('skills', [])
     location = info.get('location', 'Not specified')
 
@@ -53,7 +49,7 @@ def gen(info):
             {"role": "system", "content": SYSTEM_PROMPT_FOR_GENERATE},
             {"role": "user", "content": user_prompt}
         ],
-        temperature=0.1,  # Kept very low to force strict compliance with the priority order
+        temperature=0.1,
         response_format={"type": "json_object"}
     )
 
@@ -62,13 +58,13 @@ def gen(info):
     return parsed_json.get("questions", [])
 
 
-def generate_questions(jd: str):
+def generate_questions(jd: str, client):
     try:
         if not jd or not jd.strip():
             raise ValueError("Job description string is empty.")
 
         print("🔄 Step 1: Extracting skills...")
-        extracted_info = extract(jd)
+        extracted_info = extract(jd, client)
 
         # Guard rail: If skills list came back empty, let's inject a fallback so gen() has something to work with
         if not extracted_info.get("skills"):
@@ -76,7 +72,7 @@ def generate_questions(jd: str):
             extracted_info["skills"] = ["General Software Engineering"]
 
         print("🔄 Step 2: Generating questions...")
-        questions = gen(extracted_info)
+        questions = gen(extracted_info, client)
         questions.append("Are you an immediate joiner?")
         print(f"🔄 Questions are generated as below:\n{questions}")
         return questions

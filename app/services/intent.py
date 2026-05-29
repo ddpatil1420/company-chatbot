@@ -1,14 +1,10 @@
 import sys
-from groq import Groq
 
-from app.core.config import GROQ_API_KEY
 from app.core.prompts import SYSTEM_PROMPT_FOR_INTENT
 from app.services.jd_parser import clean
 
-client = Groq(api_key=GROQ_API_KEY)
 
-
-def detect_intent(text: str):
+def detect_intent(text: str, client):
     user_prompt = f"User Text to classify: {text}"
 
     try:
